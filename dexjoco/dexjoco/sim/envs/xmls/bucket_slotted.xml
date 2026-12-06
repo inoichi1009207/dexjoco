@@ -1,0 +1,175 @@
+<mujoco model="bucket">
+  <compiler angle="radian" eulerseq="zyx" autolimits="true" />
+  <default>
+    <default class="bucket">
+      <mesh scale="0.25 0.25 0.25" />
+      <joint limited="true" damping="0.01" armature="0.01" frictionloss="0.01" />
+      <motor ctrllimited="true" />
+      <equality solref="0.001 2" />
+      <default class="bucket/visual">
+        <geom condim="1" contype="0" conaffinity="0" group="2" />
+      </default>
+      <default class="bucket/collision">
+        <!-- Contact parameters for every pair that involves the bucket. priority="1" makes the bucket's solref/solimp
+             govern its contacts; without it they are averaged with the other geom's (for the hand's default
+             solref "0.02 1" that gave a 0.0105 s time constant). 0.004 s = 2 x the 2 ms timestep, the floor that
+             MuJoCo enforces on timeconst. Friction and condim stay what they were (all geoms involved use the defaults). -->
+        <geom condim="3" solref="0.004 1" solimp="0.95 0.99 0.001" priority="1" group="3" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="bucket_original-5_material_0_0" specular="0.06666666666666667" shininess="0.03" rgba="1 0 0 1" />
+    <mesh file="bucket/textured_objs_thickness/original-5/original-5.obj" name="bucket_original-5" scale="0.25 0.25 0.25" />
+    <material name="bucket_original-1_1_material_0_0" specular="0.06666666666666667" shininess="0.03" rgba="1 0 0 1" />
+    <material name="bucket_original-1_0_material_1_0" specular="0.06666666666666667" shininess="0.03" rgba="0 0 0 1" />
+    <mesh file="bucket/textured_objs_thickness/original-1/original-1_0.obj" name="bucket_original-1_0" scale="0.25 0.25 0.25" />
+    <mesh file="bucket/textured_objs_thickness/original-1/original-1_1.obj" name="bucket_original-1_1" scale="0.25 0.25 0.25" />
+    <material name="bucket_original-4_material_0_0" specular="0.06666666666666667" shininess="0.03" rgba="1 0 0 1" />
+    <mesh file="bucket/textured_objs_thickness/original-4/original-4.obj" name="bucket_original-4" scale="0.25 0.25 0.25" />
+    <material name="bucket_original-3_material_0_0" specular="0.06666666666666667" shininess="0.03" rgba="1 0 0 1" />
+    <mesh file="bucket/textured_objs_thickness/original-3/original-3.obj" name="bucket_original-3" scale="0.25 0.25 0.25" />
+  </asset>
+  <worldbody>
+    <light directional="true" pos="0 0 0.5" dir="0 0 -1" castshadow="false" />
+    <body name="bucket" pos="-0.2 0 1.0" quat="0 0 -0.7071 -0.7071" childclass="bucket">
+      <freejoint name="bucket_root" />
+      <site name="bucket_ref_0" pos="-0.18 -0.08 -0.13" size="0.01" rgba="1 0 0 0"/>
+      <site name="bucket_ref_1" pos="-0.18 -0.08  0.12" size="0.01" rgba="1 0 0 0"/>
+      <site name="bucket_ref_2" pos="-0.18  0.09 -0.13" size="0.01" rgba="1 0 0 0"/>
+      <site name="bucket_ref_3" pos="-0.18  0.09  0.12" size="0.01" rgba="1 0 0 0"/>
+
+      <site name="bucket_ref_4" pos=" 0.16 -0.08 -0.13" size="0.01" rgba="1 0 0 0"/>
+      <site name="bucket_ref_5" pos=" 0.16 -0.08  0.12" size="0.01" rgba="1 0 0 0"/>
+      <site name="bucket_ref_6" pos=" 0.16  0.09 -0.13" size="0.01" rgba="1 0 0 0"/>
+      <site name="bucket_ref_7" pos=" 0.16  0.09  0.12" size="0.01" rgba="1 0 0 0"/>
+      <geom pos="0.0 0.0 0.0" quat="1 0 0 0" type="mesh" mesh="bucket_original-4" material="bucket_original-4_material_0_0" density="0" class="bucket/visual" />
+      <geom pos="0.0 0.0 0.0" quat="1 0 0 0" type="mesh" mesh="bucket_original-3" material="bucket_original-3_material_0_0" density="0" class="bucket/visual" />
+      <geom pos="0.0 0.0 0.0" quat="1 0 0 0" type="mesh" mesh="bucket_original-5" material="bucket_original-5_material_0_0" density="0" class="bucket/visual" />
+      <body name="bucket_link_0" pos="-0.002209335104562346 0.03504974806266648 0.0">
+        <joint name="bucket_joint_0" pos="-0.005 0.055 0" axis="0 0 1" range="0.0 3.141592653589793" type="hinge" />
+        <geom pos="0.002209335104562346 -0.03504974806266648 0.0" quat="1 0 0 0" type="mesh" mesh="bucket_original-1_0" material="bucket_original-1_0_material_1_0" density="0" class="bucket/visual" />
+        <geom pos="0.002209335104562346 -0.03504974806266648 0.0" quat="1 0 0 0" type="mesh" mesh="bucket_original-1_1" material="bucket_original-1_1_material_0_0" density="0" class="bucket/visual" />
+        <geom name="handle1" type="box" size="0.002 0.008 0.12" pos="0.175 0.053 -0.005" class="bucket/collision" />
+        <geom name="handle2" type="box" size="0.09 0.008 0.0014" pos="0.085 0.053 -0.122" class="bucket/collision" />
+        <geom name="handle3" type="box" size="0.09 0.008 0.0014" pos="0.085 0.053 0.113" class="bucket/collision" />
+      </body>
+    <!-- Walls: slotted like the display mesh (generated from it by ray casting at 0.25 mm).
+         Long walls: 2 mm plate on the display sheet + the 8 mm rim band (y 0.07-0.10) of the display lip;
+         short walls: the previous 2 mm tilted plates, cut at the slots. Each wall keeps its previous total mass. -->
+    <geom name="bucket_back_rim" type="box" size="0.195 0.015 0.004" pos="-0.01 0.085 -0.129" mass="0.129524" class="bucket/collision" />
+    <geom name="bucket_back_top" type="box" size="0.09763 0.00156 0.001" pos="-0.00324 0.06844 -0.126" mass="0.006744" class="bucket/collision" />
+    <geom name="bucket_back_bar" type="box" size="0.09763 0.0015 0.001" pos="-0.00324 -0.00137 -0.126" mass="0.006485" class="bucket/collision" />
+    <geom name="bucket_back_rib_u00" type="box" size="0.003 0.03337 0.001" pos="-0.08962 0.03351 -0.126" mass="0.004434" class="bucket/collision" />
+    <geom name="bucket_back_rib_u01" type="box" size="0.00312 0.03337 0.001" pos="-0.075 0.03351 -0.126" mass="0.004618" class="bucket/collision" />
+    <geom name="bucket_back_rib_u02" type="box" size="0.00262 0.03337 0.001" pos="-0.06074 0.03351 -0.126" mass="0.003880" class="bucket/collision" />
+    <geom name="bucket_back_rib_u03" type="box" size="0.0035 0.03337 0.001" pos="-0.04637 0.03351 -0.126" mass="0.005173" class="bucket/collision" />
+    <geom name="bucket_back_rib_u04" type="box" size="0.00237 0.03337 0.001" pos="-0.03224 0.03351 -0.126" mass="0.003510" class="bucket/collision" />
+    <geom name="bucket_back_rib_u05" type="box" size="0.00275 0.03337 0.001" pos="-0.01887 0.03351 -0.126" mass="0.004064" class="bucket/collision" />
+    <geom name="bucket_back_rib_u06" type="box" size="0.0025 0.03337 0.001" pos="-0.00512 0.03351 -0.126" mass="0.003695" class="bucket/collision" />
+    <geom name="bucket_back_rib_u07" type="box" size="0.00287 0.03337 0.001" pos="0.0085 0.03351 -0.126" mass="0.004249" class="bucket/collision" />
+    <geom name="bucket_back_rib_u08" type="box" size="0.00262 0.03337 0.001" pos="0.02226 0.03351 -0.126" mass="0.003880" class="bucket/collision" />
+    <geom name="bucket_back_rib_u09" type="box" size="0.00287 0.03337 0.001" pos="0.036 0.03351 -0.126" mass="0.004249" class="bucket/collision" />
+    <geom name="bucket_back_rib_u10" type="box" size="0.0035 0.03337 0.001" pos="0.05063 0.03351 -0.126" mass="0.005173" class="bucket/collision" />
+    <geom name="bucket_back_rib_u11" type="box" size="0.004 0.03337 0.001" pos="0.06638 0.03351 -0.126" mass="0.005912" class="bucket/collision" />
+    <geom name="bucket_back_rib_u12" type="box" size="0.00362 0.03337 0.001" pos="0.08225 0.03351 -0.126" mass="0.005357" class="bucket/collision" />
+    <geom name="bucket_back_rib_l00" type="box" size="0.003 0.03657 0.001" pos="-0.08962 -0.03943 -0.126" mass="0.004857" class="bucket/collision" />
+    <geom name="bucket_back_rib_l01" type="box" size="0.00312 0.03657 0.001" pos="-0.075 -0.03943 -0.126" mass="0.005060" class="bucket/collision" />
+    <geom name="bucket_back_rib_l02" type="box" size="0.00262 0.03657 0.001" pos="-0.06074 -0.03943 -0.126" mass="0.004250" class="bucket/collision" />
+    <geom name="bucket_back_rib_l03" type="box" size="0.0035 0.03657 0.001" pos="-0.04637 -0.03943 -0.126" mass="0.005667" class="bucket/collision" />
+    <geom name="bucket_back_rib_l04" type="box" size="0.00237 0.03657 0.001" pos="-0.03224 -0.03943 -0.126" mass="0.003846" class="bucket/collision" />
+    <geom name="bucket_back_rib_l05" type="box" size="0.00275 0.03657 0.001" pos="-0.01887 -0.03943 -0.126" mass="0.004453" class="bucket/collision" />
+    <geom name="bucket_back_rib_l06" type="box" size="0.0025 0.03657 0.001" pos="-0.00512 -0.03943 -0.126" mass="0.004048" class="bucket/collision" />
+    <geom name="bucket_back_rib_l07" type="box" size="0.00287 0.03657 0.001" pos="0.0085 -0.03943 -0.126" mass="0.004655" class="bucket/collision" />
+    <geom name="bucket_back_rib_l08" type="box" size="0.00262 0.03657 0.001" pos="0.02226 -0.03943 -0.126" mass="0.004250" class="bucket/collision" />
+    <geom name="bucket_back_rib_l09" type="box" size="0.00287 0.03657 0.001" pos="0.036 -0.03943 -0.126" mass="0.004655" class="bucket/collision" />
+    <geom name="bucket_back_rib_l10" type="box" size="0.0035 0.03657 0.001" pos="0.05063 -0.03943 -0.126" mass="0.005667" class="bucket/collision" />
+    <geom name="bucket_back_rib_l11" type="box" size="0.004 0.03657 0.001" pos="0.06638 -0.03943 -0.126" mass="0.006477" class="bucket/collision" />
+    <geom name="bucket_back_rib_l12" type="box" size="0.00362 0.03657 0.001" pos="0.08225 -0.03943 -0.126" mass="0.005869" class="bucket/collision" />
+    <geom name="bucket_back_end0" type="box" size="0.03525 0.073 0.001" pos="-0.13612 -0.003 -0.126" mass="0.113950" class="bucket/collision" />
+    <geom name="bucket_back_edge0" type="box" size="0.01321 0.07401 0.001" pos="-0.17055 -0.00082 -0.126" quat="0.996567 0 0 0.082791" mass="0.043307" class="bucket/collision" />
+    <geom name="bucket_back_end1" type="box" size="0.0317 0.073 0.001" pos="0.12608 -0.003 -0.126" mass="0.102458" class="bucket/collision" />
+    <geom name="bucket_back_edge1" type="box" size="0.01139 0.07374 0.001" pos="0.15688 -0.0014 -0.126" quat="0.997503 0 0 -0.07062" mass="0.037185" class="bucket/collision" />
+    <geom name="bucket_front_rim" type="box" size="0.195 0.015 0.004" pos="-0.01 0.085 0.12" mass="0.130319" class="bucket/collision" />
+    <geom name="bucket_front_top" type="box" size="0.09763 0.00231 0.001" pos="-0.00324 0.06769 0.117" mass="0.010047" class="bucket/collision" />
+    <geom name="bucket_front_bar" type="box" size="0.09763 0.0015 0.001" pos="-0.00324 -0.00287 0.117" mass="0.006524" class="bucket/collision" />
+    <geom name="bucket_front_rib_u00" type="box" size="0.003 0.03337 0.001" pos="-0.08962 0.032 0.117" mass="0.004461" class="bucket/collision" />
+    <geom name="bucket_front_rib_u01" type="box" size="0.00312 0.03337 0.001" pos="-0.075 0.032 0.117" mass="0.004647" class="bucket/collision" />
+    <geom name="bucket_front_rib_u02" type="box" size="0.00262 0.03337 0.001" pos="-0.06074 0.032 0.117" mass="0.003903" class="bucket/collision" />
+    <geom name="bucket_front_rib_u03" type="box" size="0.0035 0.03337 0.001" pos="-0.04637 0.032 0.117" mass="0.005204" class="bucket/collision" />
+    <geom name="bucket_front_rib_u04" type="box" size="0.00237 0.03337 0.001" pos="-0.03224 0.032 0.117" mass="0.003532" class="bucket/collision" />
+    <geom name="bucket_front_rib_u05" type="box" size="0.00275 0.03337 0.001" pos="-0.01887 0.032 0.117" mass="0.004089" class="bucket/collision" />
+    <geom name="bucket_front_rib_u06" type="box" size="0.0025 0.03337 0.001" pos="-0.00512 0.032 0.117" mass="0.003717" class="bucket/collision" />
+    <geom name="bucket_front_rib_u07" type="box" size="0.00287 0.03337 0.001" pos="0.0085 0.032 0.117" mass="0.004275" class="bucket/collision" />
+    <geom name="bucket_front_rib_u08" type="box" size="0.00262 0.03337 0.001" pos="0.02226 0.032 0.117" mass="0.003903" class="bucket/collision" />
+    <geom name="bucket_front_rib_u09" type="box" size="0.00287 0.03337 0.001" pos="0.036 0.032 0.117" mass="0.004275" class="bucket/collision" />
+    <geom name="bucket_front_rib_u10" type="box" size="0.0035 0.03337 0.001" pos="0.05063 0.032 0.117" mass="0.005204" class="bucket/collision" />
+    <geom name="bucket_front_rib_u11" type="box" size="0.004 0.03337 0.001" pos="0.06638 0.032 0.117" mass="0.005948" class="bucket/collision" />
+    <geom name="bucket_front_rib_l00" type="box" size="0.003 0.03581 0.001" pos="-0.08962 -0.04018 0.117" mass="0.004787" class="bucket/collision" />
+    <geom name="bucket_front_rib_l01" type="box" size="0.00312 0.03581 0.001" pos="-0.075 -0.04018 0.117" mass="0.004986" class="bucket/collision" />
+    <geom name="bucket_front_rib_l02" type="box" size="0.00262 0.03581 0.001" pos="-0.06074 -0.04018 0.117" mass="0.004189" class="bucket/collision" />
+    <geom name="bucket_front_rib_l03" type="box" size="0.0035 0.03581 0.001" pos="-0.04637 -0.04018 0.117" mass="0.005585" class="bucket/collision" />
+    <geom name="bucket_front_rib_l04" type="box" size="0.00237 0.03581 0.001" pos="-0.03224 -0.04018 0.117" mass="0.003790" class="bucket/collision" />
+    <geom name="bucket_front_rib_l05" type="box" size="0.00275 0.03581 0.001" pos="-0.01887 -0.04018 0.117" mass="0.004388" class="bucket/collision" />
+    <geom name="bucket_front_rib_l06" type="box" size="0.0025 0.03581 0.001" pos="-0.00512 -0.04018 0.117" mass="0.003989" class="bucket/collision" />
+    <geom name="bucket_front_rib_l07" type="box" size="0.00287 0.03581 0.001" pos="0.0085 -0.04018 0.117" mass="0.004588" class="bucket/collision" />
+    <geom name="bucket_front_rib_l08" type="box" size="0.00262 0.03581 0.001" pos="0.02226 -0.04018 0.117" mass="0.004189" class="bucket/collision" />
+    <geom name="bucket_front_rib_l09" type="box" size="0.00287 0.03581 0.001" pos="0.036 -0.04018 0.117" mass="0.004588" class="bucket/collision" />
+    <geom name="bucket_front_rib_l10" type="box" size="0.0035 0.03581 0.001" pos="0.05063 -0.04018 0.117" mass="0.005585" class="bucket/collision" />
+    <geom name="bucket_front_rib_l11" type="box" size="0.004 0.03581 0.001" pos="0.06638 -0.04018 0.117" mass="0.006383" class="bucket/collision" />
+    <geom name="bucket_front_rib_l12" type="box" size="0.00362 0.03581 0.001" pos="0.08225 -0.04018 0.117" mass="0.005784" class="bucket/collision" />
+    <geom name="bucket_front_end0" type="box" size="0.03525 0.073 0.001" pos="-0.13612 -0.003 0.117" mass="0.114649" class="bucket/collision" />
+    <geom name="bucket_front_edge0" type="box" size="0.01321 0.07401 0.001" pos="-0.17055 -0.00082 0.117" quat="0.996567 0 0 0.082791" mass="0.043573" class="bucket/collision" />
+    <geom name="bucket_front_end1" type="box" size="0.0317 0.073 0.001" pos="0.12608 -0.003 0.117" mass="0.103086" class="bucket/collision" />
+    <geom name="bucket_front_edge1" type="box" size="0.01139 0.07374 0.001" pos="0.15688 -0.0014 0.117" quat="0.997503 0 0 -0.07062" mass="0.037413" class="bucket/collision" />
+    <geom name="bucket_left_end0" type="box" size="0.001 0.09 0.02257" pos="-0.183 0.01 -0.11044" quat="0.996566 0 0 0.082808" mass="0.011945" class="bucket/collision" />
+    <geom name="bucket_left_end1" type="box" size="0.001 0.09 0.02706" pos="-0.183 0.01 0.09594" quat="0.996566 0 0 0.082808" mass="0.014324" class="bucket/collision" />
+    <geom name="bucket_left_top" type="box" size="0.001 0.01616 0.07838" pos="-0.19519 0.08282 -0.00949" quat="0.996566 0 0 0.082808" mass="0.007451" class="bucket/collision" />
+    <geom name="bucket_left_bar" type="box" size="0.001 0.00165 0.07838" pos="-0.18083 -0.00299 -0.00949" quat="0.996566 0 0 0.082808" mass="0.000759" class="bucket/collision" />
+    <geom name="bucket_left_rib_u00" type="box" size="0.001 0.0346 0.00425" pos="-0.18681 0.03275 -0.07537" quat="0.996566 0 0 0.082808" mass="0.000865" class="bucket/collision" />
+    <geom name="bucket_left_rib_u01" type="box" size="0.001 0.0346 0.00412" pos="-0.18681 0.03275 -0.05874" quat="0.996566 0 0 0.082808" mass="0.000839" class="bucket/collision" />
+    <geom name="bucket_left_rib_u02" type="box" size="0.001 0.0346 0.00375" pos="-0.18681 0.03275 -0.04237" quat="0.996566 0 0 0.082808" mass="0.000763" class="bucket/collision" />
+    <geom name="bucket_left_rib_u03" type="box" size="0.001 0.0346 0.0045" pos="-0.18681 0.03275 -0.02587" quat="0.996566 0 0 0.082808" mass="0.000916" class="bucket/collision" />
+    <geom name="bucket_left_rib_u04" type="box" size="0.001 0.0346 0.00412" pos="-0.18681 0.03275 -0.00874" quat="0.996566 0 0 0.082808" mass="0.000839" class="bucket/collision" />
+    <geom name="bucket_left_rib_u05" type="box" size="0.001 0.0346 0.00412" pos="-0.18681 0.03275 0.00775" quat="0.996566 0 0 0.082808" mass="0.000839" class="bucket/collision" />
+    <geom name="bucket_left_rib_u06" type="box" size="0.001 0.0346 0.00413" pos="-0.18681 0.03275 0.0245" quat="0.996566 0 0 0.082808" mass="0.000839" class="bucket/collision" />
+    <geom name="bucket_left_rib_u07" type="box" size="0.001 0.0346 0.00387" pos="-0.18681 0.03275 0.04076" quat="0.996566 0 0 0.082808" mass="0.000789" class="bucket/collision" />
+    <geom name="bucket_left_rib_u08" type="box" size="0.001 0.0346 0.00388" pos="-0.18681 0.03275 0.05676" quat="0.996566 0 0 0.082808" mass="0.000789" class="bucket/collision" />
+    <geom name="bucket_left_rib_l00" type="box" size="0.001 0.03759 0.00412" pos="-0.17435 -0.04169 -0.0755" quat="0.996566 0 0 0.082808" mass="0.000912" class="bucket/collision" />
+    <geom name="bucket_left_rib_l01" type="box" size="0.001 0.03759 0.00412" pos="-0.17435 -0.04169 -0.05874" quat="0.996566 0 0 0.082808" mass="0.000912" class="bucket/collision" />
+    <geom name="bucket_left_rib_l02" type="box" size="0.001 0.03759 0.00362" pos="-0.17435 -0.04169 -0.04249" quat="0.996566 0 0 0.082808" mass="0.000801" class="bucket/collision" />
+    <geom name="bucket_left_rib_l03" type="box" size="0.001 0.03759 0.0045" pos="-0.17435 -0.04169 -0.02587" quat="0.996566 0 0 0.082808" mass="0.000995" class="bucket/collision" />
+    <geom name="bucket_left_rib_l04" type="box" size="0.001 0.03759 0.00412" pos="-0.17435 -0.04169 -0.00874" quat="0.996566 0 0 0.082808" mass="0.000912" class="bucket/collision" />
+    <geom name="bucket_left_rib_l05" type="box" size="0.001 0.03759 0.00412" pos="-0.17435 -0.04169 0.00775" quat="0.996566 0 0 0.082808" mass="0.000912" class="bucket/collision" />
+    <geom name="bucket_left_rib_l06" type="box" size="0.001 0.03759 0.00413" pos="-0.17435 -0.04169 0.0245" quat="0.996566 0 0 0.082808" mass="0.000912" class="bucket/collision" />
+    <geom name="bucket_left_rib_l07" type="box" size="0.001 0.03759 0.00387" pos="-0.17435 -0.04169 0.04076" quat="0.996566 0 0 0.082808" mass="0.000857" class="bucket/collision" />
+    <geom name="bucket_left_rib_l08" type="box" size="0.001 0.03759 0.00375" pos="-0.17435 -0.04169 0.05663" quat="0.996566 0 0 0.082808" mass="0.000829" class="bucket/collision" />
+    <geom name="bucket_right_end0" type="box" size="0.001 0.09 0.03019" pos="0.168 0.01 -0.10281" quat="0.997503 0 0 -0.070627" mass="0.015385" class="bucket/collision" />
+    <geom name="bucket_right_end1" type="box" size="0.001 0.09 0.02706" pos="0.168 0.01 0.09594" quat="0.997503 0 0 -0.070627" mass="0.013790" class="bucket/collision" />
+    <geom name="bucket_right_top" type="box" size="0.001 0.01627 0.07075" pos="0.17839 0.08299 -0.00187" quat="0.997503 0 0 -0.070627" mass="0.006519" class="bucket/collision" />
+    <geom name="bucket_right_bar" type="box" size="0.001 0.00152 0.07075" pos="0.16638 -0.00137 -0.00187" quat="0.997503 0 0 -0.070627" mass="0.000607" class="bucket/collision" />
+    <geom name="bucket_right_rib_u00" type="box" size="0.001 0.03371 0.00437" pos="0.17135 0.03351 -0.05974" quat="0.997503 0 0 -0.070627" mass="0.000835" class="bucket/collision" />
+    <geom name="bucket_right_rib_u01" type="box" size="0.001 0.03371 0.00463" pos="0.17135 0.03351 -0.04249" quat="0.997503 0 0 -0.070627" mass="0.000883" class="bucket/collision" />
+    <geom name="bucket_right_rib_u02" type="box" size="0.001 0.03371 0.00425" pos="0.17135 0.03351 -0.02537" quat="0.997503 0 0 -0.070627" mass="0.000811" class="bucket/collision" />
+    <geom name="bucket_right_rib_u03" type="box" size="0.001 0.03371 0.0035" pos="0.17135 0.03351 -0.00937" quat="0.997503 0 0 -0.070627" mass="0.000668" class="bucket/collision" />
+    <geom name="bucket_right_rib_u04" type="box" size="0.001 0.03371 0.00413" pos="0.17135 0.03351 0.00651" quat="0.997503 0 0 -0.070627" mass="0.000787" class="bucket/collision" />
+    <geom name="bucket_right_rib_u05" type="box" size="0.001 0.03371 0.00425" pos="0.17135 0.03351 0.02313" quat="0.997503 0 0 -0.070627" mass="0.000811" class="bucket/collision" />
+    <geom name="bucket_right_rib_u06" type="box" size="0.001 0.03371 0.00413" pos="0.17135 0.03351 0.03976" quat="0.997503 0 0 -0.070627" mass="0.000787" class="bucket/collision" />
+    <geom name="bucket_right_rib_u07" type="box" size="0.001 0.03371 0.00425" pos="0.17135 0.03351 0.05638" quat="0.997503 0 0 -0.070627" mass="0.000811" class="bucket/collision" />
+    <geom name="bucket_right_rib_l00" type="box" size="0.001 0.0385 0.00437" pos="0.16074 -0.04099 -0.05974" quat="0.997503 0 0 -0.070627" mass="0.000954" class="bucket/collision" />
+    <geom name="bucket_right_rib_l01" type="box" size="0.001 0.0385 0.00463" pos="0.16074 -0.04099 -0.04249" quat="0.997503 0 0 -0.070627" mass="0.001008" class="bucket/collision" />
+    <geom name="bucket_right_rib_l02" type="box" size="0.001 0.0385 0.00425" pos="0.16074 -0.04099 -0.02537" quat="0.997503 0 0 -0.070627" mass="0.000927" class="bucket/collision" />
+    <geom name="bucket_right_rib_l03" type="box" size="0.001 0.0385 0.0035" pos="0.16074 -0.04099 -0.00937" quat="0.997503 0 0 -0.070627" mass="0.000763" class="bucket/collision" />
+    <geom name="bucket_right_rib_l04" type="box" size="0.001 0.0385 0.00413" pos="0.16074 -0.04099 0.00651" quat="0.997503 0 0 -0.070627" mass="0.000899" class="bucket/collision" />
+    <geom name="bucket_right_rib_l05" type="box" size="0.001 0.0385 0.00425" pos="0.16074 -0.04099 0.02313" quat="0.997503 0 0 -0.070627" mass="0.000927" class="bucket/collision" />
+    <geom name="bucket_right_rib_l06" type="box" size="0.001 0.0385 0.00413" pos="0.16074 -0.04099 0.03976" quat="0.997503 0 0 -0.070627" mass="0.000899" class="bucket/collision" />
+    <geom name="bucket_right_rib_l07" type="box" size="0.001 0.0385 0.00425" pos="0.16074 -0.04099 0.05638" quat="0.997503 0 0 -0.070627" mass="0.000927" class="bucket/collision" />
+    <geom name="bucket_l" type="box" size="0.003 0.015 0.128" pos="-0.2 0.085 -0.005" class="bucket/collision" />
+    <geom name="bucket_r" type="box" size="0.003 0.015 0.128" pos="0.183 0.085 -0.005" class="bucket/collision" />
+    <geom name="bucket_bottom" type="box" size="0.163 0.002 0.12" pos="-0.007 -0.078 -0.005" class="bucket/collision" rgba="1 0 0 1" group="1" />
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="bucket_joint_0" joint="bucket_joint_0" ctrllimited="true" ctrlrange="-1 1" gear="10" />
+  </actuator>
+</mujoco>

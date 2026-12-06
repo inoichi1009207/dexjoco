@@ -14,6 +14,9 @@ from ..rendering import MujocoRenderer
 
 _HERE = Path(__file__).parent
 _XML_PATH = _HERE / "xmls" / "arena_arm_hand_bucket_pick.xml"
+# Same scene with xmls/bucket_slotted.xml: collision walls that follow the display mesh (slots, wall position) and
+# contact parameters set by the bucket (see the comments there).
+_XML_PATH_SLOTTED = _HERE / "xmls" / "arena_arm_hand_bucket_pick_slotted.xml"
 _PANDA_HOME = np.asarray((0, -0.785, 0, -2.35, 0, 1.57, np.pi / 4))  # Origin
 _ALLEGRO_HOME = np.asarray(
     (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.263, 0, 0, 0), dtype=np.float32
@@ -46,6 +49,7 @@ class PandaPickBucketGymEnv(MujocoGymEnv):
         randomize_dynamics: bool = False,
         config=None,
         hz=10,
+        slotted_bucket: bool = False,
     ):
         self.hz = 30
         self._action_scale = action_scale
@@ -53,7 +57,7 @@ class PandaPickBucketGymEnv(MujocoGymEnv):
         self._randomize_dynamics = randomize_dynamics
 
         super().__init__(
-            xml_path=_XML_PATH,
+            xml_path=_XML_PATH_SLOTTED if slotted_bucket else _XML_PATH,
             seed=seed,
             control_dt=control_dt,
             physics_dt=physics_dt,

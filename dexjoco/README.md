@@ -122,6 +122,7 @@ Common environment construction options:
 | `randomize=True`          | Enables the visual randomization regime used by `rand_full` evaluation.  |
 | `randomize_dynamics=True` | Enables dynamics randomization when supported by the task.               |
 | `seed=<int>`              | Sets the task environment seed.                                          |
+| `slotted_bucket=True`     | `pick_bucket` only: bucket collision walls that follow its mesh (slots, wall position) and stiffer bucket contacts; off by default. |
 
 ## Policy Evaluation
 
